@@ -1,0 +1,22 @@
+[project]
+name = "east"
+version = "0.1.0"
+description = "A small-feature lab for research automation and AI-assisted product analysis."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "apify-client>=1.8.0",
+]
+
+[project.scripts]
+east = "east.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

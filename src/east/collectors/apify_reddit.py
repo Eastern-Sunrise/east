@@ -47,7 +47,9 @@ class ApifyRedditCollector:
             run_input["searchSubreddit"] = subreddit
 
         run = self._client.actor(self._actor_id).call(run_input=run_input)
-        dataset_id = run["defaultDatasetId"]
+        dataset_id = _read_any_field(run, "default_dataset_id", "defaultDatasetId")
+        if not dataset_id:
+            raise RuntimeError("Apify run finished without a default dataset id.")
         item_limit = max_posts * (max_comments_per_post + 1) + 25
         items = self._client.dataset(dataset_id).list_items(limit=item_limit).items
 
@@ -143,3 +145,25 @@ def _reddit_url_from_permalink(permalink: str | None) -> str | None:
     if permalink.startswith("http"):
         return permalink
     return f"https://www.reddit.com{permalink}"
+
+
+def _read_any_field(value: Any, *field_names: str) -> Any:
+    for field_name in field_names:
+        field_value = _read_field(value, field_name)
+        if field_value:
+            return field_value
+    return None
+
+
+def _read_field(value: Any, field_name: str) -> Any:
+    if isinstance(value, dict):
+        return value.get(field_name)
+    if hasattr(value, field_name):
+        return getattr(value, field_name)
+    for method_name in ("model_dump", "dict"):
+        method = getattr(value, method_name, None)
+        if callable(method):
+            data = method()
+            if isinstance(data, dict):
+                return data.get(field_name)
+    return None

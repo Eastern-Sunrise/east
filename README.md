@@ -4,6 +4,19 @@ East is a small-feature lab for personal research and product validation.
 
 The project is designed so each feature can run independently. A feature should collect data, save raw evidence, and produce an output that can be reviewed later.
 
+## 启动
+在 cmd.exe 里：
+cd /d E:\www\east
+.venv\Scripts\activate.bat
+east reddit-requirements "google" --max-posts 1 --max-comments 1
+看到命令行前面有：
+(.venv)
+就说明已经进入了。
+不想每次手动激活的话，也可以直接用虚拟环境里的 Python 跑：
+cd /d E:\www\east
+.venv\Scripts\python.exe -m east.cli reddit-requirements "google" --max-posts 1 --max-comments 1
+简单记：日常开发建议先激活 .venv；临时执行可以直接调用 .venv\Scripts\python.exe
+
 ## Feature 1: Reddit Requirements Research
 
 Goal: enter a topic, collect related Reddit posts and comments, then turn the evidence into a requirements analysis.
@@ -47,10 +60,10 @@ Generate an evidence pack:
 east reddit-requirements "AI note taking app" --max-posts 10 --max-comments 20
 ```
 
-The command writes:
+The command writes files under a daily folder. File names also include a timestamp so repeated runs do not overwrite each other:
 
-- `outputs/<topic>-evidence.md`: readable evidence pack for me to summarize
-- `outputs/<topic>-raw.json`: structured raw data for debugging and reuse
+- `outputs/YYYY-MM-DD/<topic>-evidence-YYYYMMDD-HHMMSS.md`: readable evidence pack for me to summarize
+- `outputs/YYYY-MM-DD/<topic>-raw-YYYYMMDD-HHMMSS.json`: structured raw data for debugging and reuse
 
 You can also generate a simple local draft without any AI API:
 

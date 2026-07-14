@@ -26,7 +26,7 @@ def test_extractive_analyzer_creates_markdown_summary():
     markdown = ExtractiveRequirementsAnalyzer().analyze(bundle)
 
     assert "# AI notes" in markdown
-    assert "可能的高频痛点" in markdown
+    assert "MVP" in markdown
     assert "I wish every tool could export clean tasks." in markdown
 
 

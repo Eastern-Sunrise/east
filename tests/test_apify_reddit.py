@@ -1,4 +1,4 @@
-from east.collectors.apify_reddit import normalize_apify_reddit_items
+from east.collectors.apify_reddit import _read_any_field, _read_field, normalize_apify_reddit_items
 
 
 def test_normalize_apify_items_groups_comments_under_posts():
@@ -29,3 +29,15 @@ def test_normalize_apify_items_groups_comments_under_posts():
     assert bundle.topic == "test topic"
     assert len(bundle.posts) == 1
     assert bundle.posts[0].comments[0].body == "I wish it had cleaner export."
+
+
+def test_read_field_supports_apify_run_objects():
+    class RunObject:
+        default_dataset_id = "dataset-123"
+
+    assert _read_field({"defaultDatasetId": "dataset-abc"}, "defaultDatasetId") == "dataset-abc"
+    assert _read_field(RunObject(), "default_dataset_id") == "dataset-123"
+    assert (
+        _read_any_field(RunObject(), "default_dataset_id", "defaultDatasetId")
+        == "dataset-123"
+    )

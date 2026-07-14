@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from datetime import datetime
 from pathlib import Path
 
 from east.analyzers.ai_requirements import (
@@ -49,8 +50,12 @@ def run_reddit_requirements(
 
     markdown = analyzer.analyze(bundle)
     suffix = "evidence" if analysis_mode == "evidence" else "requirements-draft"
-    output_path = Path(output or f"outputs/{_slug(topic)}-{suffix}.md")
-    raw_output_path = Path(raw_output or f"outputs/{_slug(topic)}-raw.json")
+    output_path, raw_output_path = _output_paths(
+        topic=topic,
+        suffix=suffix,
+        output=output,
+        raw_output=raw_output,
+    )
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     raw_output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -66,3 +71,25 @@ def run_reddit_requirements(
 def _slug(value: str) -> str:
     slug = re.sub(r"[^a-zA-Z0-9]+", "-", value.strip().lower()).strip("-")
     return slug[:80] or "reddit-topic"
+
+
+def _output_paths(
+    *,
+    topic: str,
+    suffix: str,
+    output: str | None,
+    raw_output: str | None,
+) -> tuple[Path, Path]:
+    if output and raw_output:
+        return Path(output), Path(raw_output)
+
+    now = datetime.now()
+    date_dir = now.strftime("%Y-%m-%d")
+    timestamp = now.strftime("%Y%m%d-%H%M%S")
+    base_name = _slug(topic)
+    output_dir = Path("outputs") / date_dir
+
+    default_output = output_dir / f"{base_name}-{suffix}-{timestamp}.md"
+    default_raw_output = output_dir / f"{base_name}-raw-{timestamp}.json"
+
+    return Path(output) if output else default_output, Path(raw_output) if raw_output else default_raw_output
